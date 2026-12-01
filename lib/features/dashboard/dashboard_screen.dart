@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../app/router/app_router.dart';
 import '../../app/theme/app_design_tokens.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/extensions.dart';
@@ -112,6 +114,10 @@ class DashboardScreen extends ConsumerWidget {
                           ),
                         ],
                         onTap: (i) {
+                          if (i == 0) {
+                            context.push(RoutePaths.tasks);
+                            return;
+                          }
                           const labels = [
                             AppStrings.myTasks,
                             AppStrings.calendar,

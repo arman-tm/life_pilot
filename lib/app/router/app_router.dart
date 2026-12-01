@@ -17,6 +17,9 @@ import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/shell/main_shell.dart';
 import '../../features/splash/splash_screen.dart';
+import '../../features/tasks/presentation/task_detail_screen.dart';
+import '../../features/tasks/presentation/task_form_screen.dart';
+import '../../features/tasks/presentation/tasks_screen.dart';
 
 /// Named route paths.
 abstract final class RoutePaths {
@@ -33,6 +36,10 @@ abstract final class RoutePaths {
   static const editProfile = '/profile/edit';
   static const settings = '/profile/settings';
   static const changePassword = '/profile/change-password';
+  static const tasks = '/tasks';
+  static const taskCreate = '/tasks/create';
+  static const taskDetail = '/tasks/:id';
+  static const taskEdit = '/tasks/:id/edit';
 }
 
 /// Listenable bridging Riverpod auth state changes to GoRouter's refreshListenable.
@@ -277,6 +284,96 @@ final routerProvider = Provider<GoRouter>((ref) {
                 child: FadeTransition(opacity: animation, child: child),
               ),
         ),
+      ),
+
+      // ── Smart Task Management routes ──
+      GoRoute(
+        path: RoutePaths.tasks,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const TasksScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(1, 0),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
+                child: child,
+              ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.taskCreate,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          child: const TaskFormScreen(),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+              SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.08),
+                  end: Offset.zero,
+                ).animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                  ),
+                ),
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+        ),
+      ),
+      GoRoute(
+        path: RoutePaths.taskDetail,
+        pageBuilder: (context, state) {
+          final taskId = state.pathParameters['id'] ?? '';
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: TaskDetailScreen(taskId: taskId),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) =>
+                    SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(1, 0),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
+                      child: child,
+                    ),
+          );
+        },
+      ),
+      GoRoute(
+        path: RoutePaths.taskEdit,
+        pageBuilder: (context, state) {
+          final taskId = state.pathParameters['id'] ?? '';
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: TaskFormScreen(taskId: taskId),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) =>
+                    SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.08),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOutCubic,
+                        ),
+                      ),
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+          );
+        },
       ),
     ],
   );

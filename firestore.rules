@@ -29,6 +29,33 @@ service cloud.firestore {
     //   5. DoS Prevention: Strict bounds on all string lengths and map sizes to prevent resource exhaustion attacks.
     //   6. PII Lockdown: User profile data containing private info (email, phone) is never exposed to other users.
     //
+    // ---------------------------------------------------------------
+    //
+    // Collection: tasks
+    // Document ID: {taskId}
+    //
+    // Fields:
+    //   - id: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - userId: string (required, immutable) - Must match request.auth.uid (1-128 characters)
+    //   - title: string (required) - Task title (1-150 characters)
+    //   - description: string | null (optional) - Task description (max 2000 characters)
+    //   - category: string (required) - Task category (1-50 characters)
+    //   - priority: string (required) - One of ['low', 'medium', 'high', 'urgent']
+    //   - status: string (required) - One of ['todo', 'in_progress', 'completed']
+    //   - startDate: timestamp | string (ISO-8601) | null (optional) - Planned start date/time
+    //   - dueDate: timestamp | string (ISO-8601) | null (optional) - Due date/time
+    //   - dueTime: string | null (optional) - Formatted due time string (max 20 characters)
+    //   - notes: string | null (optional) - Additional task notes (max 2000 characters)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //   - updatedAt: timestamp | string (ISO-8601) (required) - Last update timestamp
+    //   - completedAt: timestamp | string (ISO-8601) | null (optional) - Completion timestamp
+    //
+    // Security & Business Invariants (tasks):
+    //   1. Owner-Only Access: Only the authenticated task owner (resource.data.userId == request.auth.uid) can read, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 14 documented fields are permitted.
+    //   3. Immutability: 'id', 'userId', and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on all string fields and enum checks on priority/status.
+    //
     // ===============================================================
 
     // ===============================================================
@@ -118,8 +145,34 @@ service cloud.firestore {
         request.resource.data.createdAt == resource.data.createdAt;
     }
 
+    /// Checks if the authenticated user owns the existing task document
+    function isTaskOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    /// Validates an optional nullable string field with a maximum length
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    /// Validates an optional nullable timestamp or ISO-8601 string field
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidTimestamp(data[field]);
+    }
+
+    /// Enforces that immutable task fields ('id', 'userId', 'createdAt') remain identical on update
+    function areTaskImmutableFieldsUnchanged() {
+      return request.resource.data.id == resource.data.id &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
     // ===============================================================
-    // Domain Validator (Validator Function Pattern)
+    // Domain Validators (Validator Function Pattern)
     // Used in BOTH create and update rules to eliminate Update Bypass
     // ===============================================================
     function isValidUser(data, userId) {
@@ -140,6 +193,41 @@ service cloud.firestore {
         isValidBio(data) &&
         isValidPhone(data) &&
         isValidPreferences(data);
+    }
+
+    function isValidTask(data, taskId) {
+      return hasRequiredFields(['id', 'userId', 'title', 'category', 'priority', 'status', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'id', 'userId', 'title', 'description', 'category',
+          'priority', 'status', 'startDate', 'dueDate', 'dueTime',
+          'notes', 'createdAt', 'updatedAt', 'completedAt'
+        ]) &&
+        data.id is string &&
+        data.id == taskId &&
+        data.id.size() > 0 &&
+        data.id.size() <= 128 &&
+        data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.userId.size() > 0 &&
+        data.userId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 150 &&
+        isValidOptionalNullableString(data, 'description', 2000) &&
+        data.category is string &&
+        data.category.size() > 0 &&
+        data.category.size() <= 50 &&
+        data.priority is string &&
+        data.priority in ['low', 'medium', 'high', 'urgent'] &&
+        data.status is string &&
+        data.status in ['todo', 'in_progress', 'completed'] &&
+        isValidOptionalTimestamp(data, 'startDate') &&
+        isValidOptionalTimestamp(data, 'dueDate') &&
+        isValidOptionalNullableString(data, 'dueTime', 20) &&
+        isValidOptionalNullableString(data, 'notes', 2000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt) &&
+        isValidOptionalTimestamp(data, 'completedAt');
     }
 
     // ===============================================================
@@ -164,6 +252,21 @@ service cloud.firestore {
 
       // Authenticated user can delete their own profile
       allow delete: if isOwner(userId);
+    }
+
+    // User Task Documents
+    match /tasks/{taskId} {
+      // Only the authenticated owner can get or list their own tasks
+      allow read: if isTaskOwner();
+
+      // Authenticated user can create a task scoped to their own UID and matching document ID
+      allow create: if isAuthenticated() && isValidTask(request.resource.data, taskId);
+
+      // Authenticated owner can update their task, preserving immutability of id, userId, and createdAt
+      allow update: if isTaskOwner() && areTaskImmutableFieldsUnchanged() && isValidTask(request.resource.data, taskId);
+
+      // Authenticated owner can delete their own task
+      allow delete: if isTaskOwner();
     }
   }
 }
