@@ -164,7 +164,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(AppRadius.xs),
                         ),
                         child: Text(
-                          profile?.isEmailVerified == true ? 'Terverifikasi' : 'Aktif',
+                          profile?.isEmailVerified == true
+                              ? 'Terverifikasi'
+                              : 'Aktif',
                           style: context.textTheme.labelSmall?.copyWith(
                             color: AppColors.success,
                             fontWeight: FontWeight.w600,
@@ -194,7 +196,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.cardDark : AppColors.cardLight,
+                        color: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: isDark
@@ -219,27 +223,27 @@ class AccountSettingsScreen extends ConsumerWidget {
                                 label: 'Dark',
                                 icon: Icons.dark_mode_rounded,
                                 isSelected: themeMode == ThemeMode.dark,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.dark,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.dark,
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               _ThemeOption(
                                 label: 'Light',
                                 icon: Icons.light_mode_rounded,
                                 isSelected: themeMode == ThemeMode.light,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.light,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.light,
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               _ThemeOption(
                                 label: 'Sistem',
                                 icon: Icons.brightness_auto_rounded,
                                 isSelected: themeMode == ThemeMode.system,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.system,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.system,
                               ),
                             ],
                           ),
@@ -257,8 +261,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                       trailing: DropdownButton<AppLanguage>(
                         value: preferences.language,
                         underline: const SizedBox(),
-                        dropdownColor:
-                            isDark ? AppColors.cardDark : AppColors.cardLight,
+                        dropdownColor: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
                         items: AppLanguage.values.map((lang) {
                           return DropdownMenuItem(
                             value: lang,
@@ -312,7 +317,8 @@ class AccountSettingsScreen extends ConsumerWidget {
                     SettingsTile(
                       icon: Icons.security_rounded,
                       title: 'Informasi Keamanan & Data',
-                      subtitle: 'Pelajari bagaimana LifePilot melindungi data Anda',
+                      subtitle:
+                          'Pelajari bagaimana LifePilot melindungi data Anda',
                       onTap: () => _showPrivacyInfoSheet(context),
                     ),
                     SettingsTile(
@@ -386,8 +392,8 @@ class _ThemeOption extends StatelessWidget {
               color: isSelected
                   ? AppColors.electricBlue
                   : (isDark
-                      ? AppColors.cardDarkBorder
-                      : AppColors.cardLightBorder),
+                        ? AppColors.cardDarkBorder
+                        : AppColors.cardLightBorder),
               width: isSelected ? 1.5 : 0.5,
             ),
           ),

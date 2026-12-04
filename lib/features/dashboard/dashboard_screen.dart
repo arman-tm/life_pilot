@@ -8,11 +8,13 @@ import '../../core/constants/app_strings.dart';
 import '../../core/utils/extensions.dart';
 import '../../shared/widgets/section_header.dart';
 import 'widgets/ai_assistant_card.dart';
+import 'widgets/calendar_summary_section.dart';
 import 'widgets/daily_insight_card.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/greeting_section.dart';
 import 'widgets/overview_grid.dart';
 import 'widgets/quick_actions_row.dart';
+import 'widgets/reminder_summary_section.dart';
 
 /// Main dashboard — the home tab of the application.
 class DashboardScreen extends ConsumerWidget {
@@ -118,6 +120,14 @@ class DashboardScreen extends ConsumerWidget {
                             context.push(RoutePaths.tasks);
                             return;
                           }
+                          if (i == 1) {
+                            context.push(RoutePaths.calendar);
+                            return;
+                          }
+                          if (i == 2) {
+                            context.push(RoutePaths.reminders);
+                            return;
+                          }
                           const labels = [
                             AppStrings.myTasks,
                             AppStrings.calendar,
@@ -148,6 +158,32 @@ class DashboardScreen extends ConsumerWidget {
                       OverviewGrid(),
                     ],
                   ),
+                ),
+              ),
+
+              // ── Today's Schedule & Upcoming Events ──
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  padding,
+                  AppSpacing.lg,
+                  padding,
+                  0,
+                ),
+                sliver: const SliverToBoxAdapter(
+                  child: CalendarSummarySection(),
+                ),
+              ),
+
+              // ── Smart Reminders Summary ──
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  padding,
+                  AppSpacing.lg,
+                  padding,
+                  0,
+                ),
+                sliver: const SliverToBoxAdapter(
+                  child: ReminderSummarySection(),
                 ),
               ),
 

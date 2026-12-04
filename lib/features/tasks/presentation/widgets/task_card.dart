@@ -95,9 +95,7 @@ class TaskCard extends StatelessWidget {
                     height: 24,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isDone
-                          ? AppColors.success
-                          : Colors.transparent,
+                      color: isDone ? AppColors.success : Colors.transparent,
                       border: Border.all(
                         color: isDone
                             ? AppColors.success

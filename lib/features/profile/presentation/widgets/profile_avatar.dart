@@ -33,8 +33,12 @@ class ProfileAvatar extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.electricBlue.withValues(alpha: context.isDark ? 0.2 : 0.12),
-            AppColors.electricBlueDark.withValues(alpha: context.isDark ? 0.1 : 0.05),
+            AppColors.electricBlue.withValues(
+              alpha: context.isDark ? 0.2 : 0.12,
+            ),
+            AppColors.electricBlueDark.withValues(
+              alpha: context.isDark ? 0.1 : 0.05,
+            ),
           ],
         ),
         border: Border.all(
@@ -49,10 +53,7 @@ class ProfileAvatar extends StatelessWidget {
           ),
         ],
         image: hasPhoto
-            ? DecorationImage(
-                image: NetworkImage(photoUrl!),
-                fit: BoxFit.cover,
-              )
+            ? DecorationImage(image: NetworkImage(photoUrl!), fit: BoxFit.cover)
             : null,
       ),
       child: !hasPhoto

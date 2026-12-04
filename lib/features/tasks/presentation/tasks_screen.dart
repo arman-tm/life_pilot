@@ -77,9 +77,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     ),
                   ),
                   onTap: () {
-                    ref
-                        .read(taskFilterProvider.notifier)
-                        .setSortOption(option);
+                    ref.read(taskFilterProvider.notifier).setSortOption(option);
                     Navigator.of(sheetContext).pop();
                   },
                 );
@@ -185,10 +183,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             .setSearchQuery(value),
                         decoration: InputDecoration(
                           hintText: 'Cari judul, deskripsi, atau catatan...',
-                          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            size: 20,
+                          ),
                           suffixIcon: filter.searchQuery.isNotEmpty
                               ? IconButton(
-                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
                                   onPressed: () {
                                     _searchController.clear();
                                     ref
@@ -288,12 +292,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                                 alpha: 0.2,
                               ),
                               checkmarkColor: AppColors.warning,
-                              labelStyle: context.textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: filter.onlyUpcomingDeadlines
-                                    ? AppColors.warning
-                                    : null,
-                              ),
+                              labelStyle: context.textTheme.labelSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: filter.onlyUpcomingDeadlines
+                                        ? AppColors.warning
+                                        : null,
+                                  ),
                             ),
                           ],
                         ),
