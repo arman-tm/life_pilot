@@ -175,7 +175,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         enabled: false,
                         prefixIcon: Icons.email_outlined,
-                        helperText: 'Email akun tidak dapat diubah dari formulir ini.',
+                        helperText:
+                            'Email akun tidak dapat diubah dari formulir ini.',
                       ),
                       const SizedBox(height: AppSpacing.md),
 

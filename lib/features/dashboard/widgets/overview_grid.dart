@@ -95,7 +95,9 @@ class _MetricTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           color: isDark ? AppColors.cardDark : AppColors.cardLight,
           border: Border.all(
-            color: isDark ? AppColors.cardDarkBorder : AppColors.cardLightBorder,
+            color: isDark
+                ? AppColors.cardDarkBorder
+                : AppColors.cardLightBorder,
             width: 0.5,
           ),
         ),

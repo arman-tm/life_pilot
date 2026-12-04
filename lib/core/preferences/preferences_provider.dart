@@ -54,5 +54,5 @@ class AppPreferencesController extends StateNotifier<AppPreferencesState> {
 
 final preferencesProvider =
     StateNotifierProvider<AppPreferencesController, AppPreferencesState>((ref) {
-  return AppPreferencesController();
-});
+      return AppPreferencesController();
+    });

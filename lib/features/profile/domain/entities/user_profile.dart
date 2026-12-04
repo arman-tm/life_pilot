@@ -40,8 +40,18 @@ class UserProfile {
   String get memberSinceFormatted {
     if (createdAt == null) return 'Active Member';
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return 'Member since ${months[createdAt!.month - 1]} ${createdAt!.year}';
   }
@@ -83,7 +93,10 @@ class UserProfile {
     };
   }
 
-  factory UserProfile.fromMap(Map<String, dynamic> map, {required String fallbackUid}) {
+  factory UserProfile.fromMap(
+    Map<String, dynamic> map, {
+    required String fallbackUid,
+  }) {
     DateTime? parseDate(dynamic val) {
       if (val == null) return null;
       if (val is DateTime) return val;

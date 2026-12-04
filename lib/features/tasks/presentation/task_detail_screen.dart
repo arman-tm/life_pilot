@@ -124,7 +124,10 @@ class TaskDetailScreen extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Hapus Tugas',
-            icon: const Icon(Icons.delete_outline_rounded, color: AppColors.error),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: AppColors.error,
+            ),
             onPressed: actionState.isLoading
                 ? null
                 : () => _handleDelete(context, ref, task),
@@ -337,6 +340,20 @@ class TaskDetailScreen extends ConsumerWidget {
                         onPressed: () => context.push('/tasks/${task.id}/edit'),
                         icon: const Icon(Icons.edit_outlined),
                         label: const Text('Edit Tugas'),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final encodedTitle = Uri.encodeComponent(task.title);
+                          context.push(
+                            '/reminders/create?taskId=${task.id}&title=$encodedTitle',
+                          );
+                        },
+                        icon: const Icon(Icons.add_alarm_rounded),
+                        label: const Text('Buat Pengingat'),
                       ),
                     ),
                   ],
