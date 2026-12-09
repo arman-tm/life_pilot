@@ -1,0 +1,16 @@
+{
+  "name": "lifepilot-ai-backend",
+  "version": "1.0.0",
+  "description": "Configurable AI Proxy Backend for LifePilot AI (Phase 05 - Part 8)",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

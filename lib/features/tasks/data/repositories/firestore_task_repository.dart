@@ -32,14 +32,13 @@ class FirestoreTaskRepository implements TaskRepository {
       return Stream.value(const []);
     }
 
-    return collection
-        .where('userId', isEqualTo: userId)
-        .snapshots()
-        .map((snapshot) {
-          return snapshot.docs
-              .map((doc) => TaskEntity.fromMap(doc.data(), fallbackId: doc.id))
-              .toList();
-        });
+    return collection.where('userId', isEqualTo: userId).snapshots().map((
+      snapshot,
+    ) {
+      return snapshot.docs
+          .map((doc) => TaskEntity.fromMap(doc.data(), fallbackId: doc.id))
+          .toList();
+    });
   }
 
   @override

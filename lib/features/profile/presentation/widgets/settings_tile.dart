@@ -44,7 +44,9 @@ class SettingsTile extends StatelessWidget {
           color: isDark ? AppColors.cardDark : AppColors.cardLight,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: isDark ? AppColors.cardDarkBorder : AppColors.cardLightBorder,
+            color: isDark
+                ? AppColors.cardDarkBorder
+                : AppColors.cardLightBorder,
             width: 0.5,
           ),
         ),

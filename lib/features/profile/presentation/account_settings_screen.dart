@@ -164,7 +164,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(AppRadius.xs),
                         ),
                         child: Text(
-                          profile?.isEmailVerified == true ? 'Terverifikasi' : 'Aktif',
+                          profile?.isEmailVerified == true
+                              ? 'Terverifikasi'
+                              : 'Aktif',
                           style: context.textTheme.labelSmall?.copyWith(
                             color: AppColors.success,
                             fontWeight: FontWeight.w600,
@@ -194,7 +196,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.cardDark : AppColors.cardLight,
+                        color: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         border: Border.all(
                           color: isDark
@@ -219,27 +223,27 @@ class AccountSettingsScreen extends ConsumerWidget {
                                 label: 'Dark',
                                 icon: Icons.dark_mode_rounded,
                                 isSelected: themeMode == ThemeMode.dark,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.dark,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.dark,
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               _ThemeOption(
                                 label: 'Light',
                                 icon: Icons.light_mode_rounded,
                                 isSelected: themeMode == ThemeMode.light,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.light,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.light,
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               _ThemeOption(
                                 label: 'Sistem',
                                 icon: Icons.brightness_auto_rounded,
                                 isSelected: themeMode == ThemeMode.system,
-                                onTap: () => ref
-                                    .read(themeModeProvider.notifier)
-                                    .state = ThemeMode.system,
+                                onTap: () =>
+                                    ref.read(themeModeProvider.notifier).state =
+                                        ThemeMode.system,
                               ),
                             ],
                           ),
@@ -257,8 +261,9 @@ class AccountSettingsScreen extends ConsumerWidget {
                       trailing: DropdownButton<AppLanguage>(
                         value: preferences.language,
                         underline: const SizedBox(),
-                        dropdownColor:
-                            isDark ? AppColors.cardDark : AppColors.cardLight,
+                        dropdownColor: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
                         items: AppLanguage.values.map((lang) {
                           return DropdownMenuItem(
                             value: lang,
@@ -307,12 +312,126 @@ class AccountSettingsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
 
-                    // ──────────────── Section D: Privasi & Keamanan ────────────────
+                    // ──────────────── Section D: Voice Assistant ────────────────
+                    _buildSectionHeader(context, 'VOICE ASSISTANT'),
+                    SettingsTile(
+                      icon: Icons.mic_none_rounded,
+                      title: 'Voice Assistant',
+                      subtitle: preferences.voiceAssistantEnabled
+                          ? 'Aktif (Speech-to-Text & Text-to-Speech)'
+                          : 'Dinonaktifkan',
+                      trailing: Switch.adaptive(
+                        value: preferences.voiceAssistantEnabled,
+                        activeTrackColor: AppColors.electricBlue,
+                        onChanged: (_) => ref
+                            .read(preferencesProvider.notifier)
+                            .toggleVoiceAssistant(),
+                      ),
+                    ),
+                    SettingsTile(
+                      icon: Icons.volume_up_outlined,
+                      title: 'Auto Read Response',
+                      subtitle: preferences.autoReadResponse
+                          ? 'Bacakan jawaban AI secara otomatis'
+                          : 'Putar manual lewat tombol suara',
+                      trailing: Switch.adaptive(
+                        value: preferences.autoReadResponse,
+                        activeTrackColor: AppColors.electricBlue,
+                        onChanged: preferences.voiceAssistantEnabled
+                            ? (_) => ref
+                                  .read(preferencesProvider.notifier)
+                                  .toggleAutoReadResponse()
+                            : null,
+                      ),
+                    ),
+                    SettingsTile(
+                      icon: Icons.record_voice_over_outlined,
+                      title: 'Bahasa Suara',
+                      subtitle: preferences.speechLocale.label,
+                      trailing: DropdownButton<SpeechLocale>(
+                        value: preferences.speechLocale,
+                        underline: const SizedBox(),
+                        dropdownColor: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
+                        items: SpeechLocale.values.map((locale) {
+                          return DropdownMenuItem(
+                            value: locale,
+                            child: Text(
+                              locale.label,
+                              style: context.textTheme.bodySmall,
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (newLocale) {
+                          if (newLocale != null) {
+                            ref
+                                .read(preferencesProvider.notifier)
+                                .setSpeechLocale(newLocale);
+                          }
+                        },
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.cardDark
+                            : AppColors.cardLight,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.cardDarkBorder
+                              : AppColors.cardLightBorder,
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Kecepatan Bicara',
+                                style: context.textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${preferences.speechSpeed.toStringAsFixed(2)}x',
+                                style: context.textTheme.labelSmall?.copyWith(
+                                  color: AppColors.electricBlue,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Slider(
+                            value: preferences.speechSpeed,
+                            min: 0.25,
+                            max: 1.0,
+                            divisions: 6,
+                            activeColor: AppColors.electricBlue,
+                            onChanged: preferences.voiceAssistantEnabled
+                                ? (val) => ref
+                                      .read(preferencesProvider.notifier)
+                                      .setSpeechSpeed(val)
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // ──────────────── Section E: Privasi & Keamanan ────────────────
                     _buildSectionHeader(context, 'PRIVASI & KEAMANAN'),
                     SettingsTile(
                       icon: Icons.security_rounded,
                       title: 'Informasi Keamanan & Data',
-                      subtitle: 'Pelajari bagaimana LifePilot melindungi data Anda',
+                      subtitle:
+                          'Pelajari bagaimana LifePilot melindungi data Anda',
                       onTap: () => _showPrivacyInfoSheet(context),
                     ),
                     SettingsTile(
@@ -386,8 +505,8 @@ class _ThemeOption extends StatelessWidget {
               color: isSelected
                   ? AppColors.electricBlue
                   : (isDark
-                      ? AppColors.cardDarkBorder
-                      : AppColors.cardLightBorder),
+                        ? AppColors.cardDarkBorder
+                        : AppColors.cardLightBorder),
               width: isSelected ? 1.5 : 0.5,
             ),
           ),

@@ -279,12 +279,10 @@ class TaskActionState {
 
 /// Controller handling Task CRUD and status/priority mutations.
 class TaskController extends StateNotifier<TaskActionState> {
-  TaskController({
-    required TaskRepository repository,
-    required String? userId,
-  }) : _repository = repository,
-       _userId = userId,
-       super(const TaskActionState());
+  TaskController({required TaskRepository repository, required String? userId})
+    : _repository = repository,
+      _userId = userId,
+      super(const TaskActionState());
 
   final TaskRepository _repository;
   final String? _userId;

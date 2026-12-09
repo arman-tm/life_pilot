@@ -10,27 +10,54 @@ enum AppLanguage {
   final String label;
 }
 
-/// Preferences state model.
+/// Supported speech recognition & TTS locales.
+enum SpeechLocale {
+  indonesian('id-ID', 'Bahasa Indonesia (ID)'),
+  english('en-US', 'English (US)');
+
+  const SpeechLocale(this.code, this.label);
+  final String code;
+  final String label;
+}
+
+/// Preferences state model including Voice Assistant settings.
 class AppPreferencesState {
   const AppPreferencesState({
     this.language = AppLanguage.indonesian,
     this.pushNotifications = true,
     this.dailyInsights = true,
+    this.voiceAssistantEnabled = true,
+    this.autoReadResponse = false,
+    this.speechLocale = SpeechLocale.indonesian,
+    this.speechSpeed = 0.5,
   });
 
   final AppLanguage language;
   final bool pushNotifications;
   final bool dailyInsights;
+  final bool voiceAssistantEnabled;
+  final bool autoReadResponse;
+  final SpeechLocale speechLocale;
+  final double speechSpeed;
 
   AppPreferencesState copyWith({
     AppLanguage? language,
     bool? pushNotifications,
     bool? dailyInsights,
+    bool? voiceAssistantEnabled,
+    bool? autoReadResponse,
+    SpeechLocale? speechLocale,
+    double? speechSpeed,
   }) {
     return AppPreferencesState(
       language: language ?? this.language,
       pushNotifications: pushNotifications ?? this.pushNotifications,
       dailyInsights: dailyInsights ?? this.dailyInsights,
+      voiceAssistantEnabled:
+          voiceAssistantEnabled ?? this.voiceAssistantEnabled,
+      autoReadResponse: autoReadResponse ?? this.autoReadResponse,
+      speechLocale: speechLocale ?? this.speechLocale,
+      speechSpeed: speechSpeed ?? this.speechSpeed,
     );
   }
 }
@@ -50,9 +77,25 @@ class AppPreferencesController extends StateNotifier<AppPreferencesState> {
   void toggleDailyInsights() {
     state = state.copyWith(dailyInsights: !state.dailyInsights);
   }
+
+  void toggleVoiceAssistant() {
+    state = state.copyWith(voiceAssistantEnabled: !state.voiceAssistantEnabled);
+  }
+
+  void toggleAutoReadResponse() {
+    state = state.copyWith(autoReadResponse: !state.autoReadResponse);
+  }
+
+  void setSpeechLocale(SpeechLocale locale) {
+    state = state.copyWith(speechLocale: locale);
+  }
+
+  void setSpeechSpeed(double speed) {
+    state = state.copyWith(speechSpeed: speed.clamp(0.25, 1.0));
+  }
 }
 
 final preferencesProvider =
     StateNotifierProvider<AppPreferencesController, AppPreferencesState>((ref) {
-  return AppPreferencesController();
-});
+      return AppPreferencesController();
+    });

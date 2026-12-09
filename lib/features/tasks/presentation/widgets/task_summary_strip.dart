@@ -6,11 +6,7 @@ import '../controllers/task_controller.dart';
 
 /// 2x2 / 4-column summary metrics grid for the My Tasks dashboard.
 class TaskSummaryGrid extends StatelessWidget {
-  const TaskSummaryGrid({
-    super.key,
-    required this.summary,
-    this.onTapUpcoming,
-  });
+  const TaskSummaryGrid({super.key, required this.summary, this.onTapUpcoming});
 
   final TaskSummary summary;
   final VoidCallback? onTapUpcoming;
@@ -94,7 +90,9 @@ class _SummaryTile extends StatelessWidget {
           color: isDark ? AppColors.cardDark : AppColors.cardLight,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: isDark ? AppColors.cardDarkBorder : AppColors.cardLightBorder,
+            color: isDark
+                ? AppColors.cardDarkBorder
+                : AppColors.cardLightBorder,
             width: 0.6,
           ),
         ),

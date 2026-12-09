@@ -53,13 +53,14 @@ class ProfileScreen extends ConsumerWidget {
 
     final authUser = ref.watch(authControllerProvider).user;
     final profileAsync = ref.watch(userProfileProvider);
-    final profile = profileAsync.value ?? ref.watch(profileControllerProvider).profile;
+    final profile =
+        profileAsync.value ?? ref.watch(profileControllerProvider).profile;
 
     final displayName = profile?.displayName.isNotEmpty == true
         ? profile!.displayName
         : (authUser?.displayName?.isNotEmpty == true
-            ? authUser!.displayName!
-            : 'Pengguna LifePilot');
+              ? authUser!.displayName!
+              : 'Pengguna LifePilot');
     final email = profile?.email.isNotEmpty == true
         ? profile!.email
         : (authUser?.email ?? '');
@@ -204,7 +205,8 @@ class ProfileScreen extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: ElevatedButton.icon(
-                            onPressed: () => context.push(RoutePaths.editProfile),
+                            onPressed: () =>
+                                context.push(RoutePaths.editProfile),
                             icon: const Icon(Icons.edit_outlined, size: 18),
                             label: const Text('Edit Profil'),
                           ),

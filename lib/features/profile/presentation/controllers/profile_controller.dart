@@ -36,7 +36,9 @@ class ProfileState {
       isLoading: isLoading ?? this.isLoading,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
+      successMessage: clearSuccess
+          ? null
+          : (successMessage ?? this.successMessage),
       profile: profile ?? this.profile,
     );
   }
@@ -61,9 +63,9 @@ class ProfileController extends StateNotifier<ProfileState> {
   ProfileController({
     required ProfileRepository profileRepository,
     required Ref ref,
-  })  : _profileRepository = profileRepository,
-        _ref = ref,
-        super(const ProfileState()) {
+  }) : _profileRepository = profileRepository,
+       _ref = ref,
+       super(const ProfileState()) {
     _init();
   }
 
@@ -85,10 +87,7 @@ class ProfileController extends StateNotifier<ProfileState> {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final profile = await _profileRepository.getProfile(uid);
-      state = state.copyWith(
-        isLoading: false,
-        profile: profile,
-      );
+      state = state.copyWith(isLoading: false, profile: profile);
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
@@ -102,19 +101,22 @@ class ProfileController extends StateNotifier<ProfileState> {
     String? bio,
     String? phone,
   }) async {
-    final current = state.profile ??
+    final current =
+        state.profile ??
         await _profileRepository.getProfile(
           _ref.read(authControllerProvider).user?.id ?? '',
         );
 
     if (current == null) {
-      state = state.copyWith(
-        errorMessage: 'Profil pengguna tidak ditemukan.',
-      );
+      state = state.copyWith(errorMessage: 'Profil pengguna tidak ditemukan.');
       return false;
     }
 
-    state = state.copyWith(isSaving: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isSaving: true,
+      clearError: true,
+      clearSuccess: true,
+    );
 
     try {
       final updated = current.copyWith(
@@ -133,10 +135,7 @@ class ProfileController extends StateNotifier<ProfileState> {
       );
       return true;
     } on AuthFailure catch (e) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: e.message,
-      );
+      state = state.copyWith(isSaving: false, errorMessage: e.message);
       return false;
     } catch (e) {
       state = state.copyWith(
@@ -151,7 +150,11 @@ class ProfileController extends StateNotifier<ProfileState> {
     required String currentPassword,
     required String newPassword,
   }) async {
-    state = state.copyWith(isSaving: true, clearError: true, clearSuccess: true);
+    state = state.copyWith(
+      isSaving: true,
+      clearError: true,
+      clearSuccess: true,
+    );
 
     try {
       await _profileRepository.changePassword(
@@ -165,10 +168,7 @@ class ProfileController extends StateNotifier<ProfileState> {
       );
       return true;
     } on AuthFailure catch (e) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: e.message,
-      );
+      state = state.copyWith(isSaving: false, errorMessage: e.message);
       return false;
     } catch (e) {
       state = state.copyWith(
@@ -182,6 +182,6 @@ class ProfileController extends StateNotifier<ProfileState> {
 
 final profileControllerProvider =
     StateNotifierProvider<ProfileController, ProfileState>((ref) {
-  final repository = ref.watch(profileRepositoryProvider);
-  return ProfileController(profileRepository: repository, ref: ref);
-});
+      final repository = ref.watch(profileRepositoryProvider);
+      return ProfileController(profileRepository: repository, ref: ref);
+    });

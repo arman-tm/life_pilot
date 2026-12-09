@@ -200,8 +200,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                       SizedBox(
                         height: 52,
                         child: ElevatedButton(
-                          onPressed:
-                              profileState.isSaving ? null : _handleChangePassword,
+                          onPressed: profileState.isSaving
+                              ? null
+                              : _handleChangePassword,
                           child: profileState.isSaving
                               ? const Row(
                                   mainAxisAlignment: MainAxisAlignment.center,

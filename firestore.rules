@@ -56,6 +56,96 @@ service cloud.firestore {
     //   3. Immutability: 'id', 'userId', and 'createdAt' cannot be modified after creation.
     //   4. DoS Prevention: Strict bounds on all string fields and enum checks on priority/status.
     //
+    // ---------------------------------------------------------------
+    //
+    // Collection: events
+    // Document ID: {eventId}
+    //
+    // Fields:
+    //   - id: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - userId: string (required, immutable) - Must match request.auth.uid (1-128 characters)
+    //   - title: string (required) - Event title (1-150 characters)
+    //   - description: string | null (optional) - Event description (max 2000 characters)
+    //   - category: string (required) - Event category (1-50 characters)
+    //   - startAt: timestamp | string (ISO-8601) (required) - Event start date/time
+    //   - endAt: timestamp | string (ISO-8601) (required) - Event end date/time
+    //   - location: string | null (optional) - Event location (max 300 characters)
+    //   - notes: string | null (optional) - Additional event notes (max 2000 characters)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //   - updatedAt: timestamp | string (ISO-8601) (required) - Last update timestamp
+    //
+    // Security & Business Invariants (events):
+    //   1. Owner-Only Access: Only the authenticated event owner (resource.data.userId == request.auth.uid) can read, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 11 documented fields are permitted.
+    //   3. Immutability: 'id', 'userId', and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on all string fields and timestamp/ISO-8601 validation.
+    //
+    // ---------------------------------------------------------------
+    //
+    // Collection: reminders
+    // Document ID: {reminderId}
+    //
+    // Fields:
+    //   - id: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - userId: string (required, immutable) - Must match request.auth.uid (1-128 characters)
+    //   - title: string (required) - Reminder title (1-150 characters)
+    //   - description: string | null (optional) - Reminder description (max 2000 characters)
+    //   - scheduledAt: timestamp | string (ISO-8601) (required) - Scheduled trigger date/time
+    //   - category: string (required) - Reminder category (1-50 characters)
+    //   - priority: string (required) - One of ['low', 'medium', 'high', 'urgent']
+    //   - repeatType: string (required) - One of ['never', 'daily', 'weekly', 'monthly', 'custom']
+    //   - repeatConfig: map | null (optional) - Custom repeat configuration map (max 20 entries)
+    //   - isActive: bool (required) - Whether the reminder is active
+    //   - isCompleted: bool (required) - Whether the reminder is completed
+    //   - notificationId: int (required) - Non-negative local notification identifier (>= 0)
+    //   - relatedTaskId: string | null (optional) - Linked task ID (max 128 characters)
+    //   - relatedEventId: string | null (optional) - Linked event ID (max 128 characters)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //   - updatedAt: timestamp | string (ISO-8601) (required) - Last update timestamp
+    //
+    // Security & Business Invariants (reminders):
+    //   1. Owner-Only Access: Only the authenticated reminder owner (resource.data.userId == request.auth.uid) can read, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 16 documented fields are permitted.
+    //   3. Immutability: 'id', 'userId', and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on all string fields, map size, enum values, and non-negative integer notificationId.
+    //
+    // ---------------------------------------------------------------
+    //
+    // Subcollection: users/{userId}/conversations
+    // Document ID: {conversationId}
+    //
+    // Fields:
+    //   - conversationId: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - title: string (required) - Conversation title (1-150 characters)
+    //   - lastMessage: string | null (optional) - Preview of the last message (max 500 characters)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //   - updatedAt: timestamp | string (ISO-8601) (required) - Last update timestamp
+    //
+    // Security & Business Invariants (conversations):
+    //   1. Owner-Only Access: Only the authenticated owner (request.auth.uid == userId) can read, create, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 5 documented fields are permitted.
+    //   3. Immutability: 'conversationId' and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on all string lengths.
+    //
+    // ---------------------------------------------------------------
+    //
+    // Subcollection: users/{userId}/conversations/{conversationId}/messages
+    // Document ID: {messageId}
+    //
+    // Fields:
+    //   - messageId: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - role: string (required) - One of ['user', 'assistant', 'system']
+    //   - content: string (required) - Message text content (1-12000 characters)
+    //   - status: string (required) - One of ['sending', 'sent', 'error', 'stopped']
+    //   - pendingAction: map | null (optional) - Structured confirmation proposal map (max 15 entries)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //
+    // Security & Business Invariants (messages):
+    //   1. Owner-Only Access: Only the authenticated owner (request.auth.uid == userId) can read, create, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 6 documented fields are permitted.
+    //   3. Immutability: 'messageId' and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on content length, map size, and enum checks on role/status.
+    //
     // ===============================================================
 
     // ===============================================================
@@ -171,6 +261,49 @@ service cloud.firestore {
         request.resource.data.createdAt == resource.data.createdAt;
     }
 
+    /// Checks if the authenticated user owns the existing event document
+    function isEventOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    /// Enforces that immutable event fields ('id', 'userId', 'createdAt') remain identical on update
+    function areEventImmutableFieldsUnchanged() {
+      return request.resource.data.id == resource.data.id &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    /// Validates an optional nullable map field with a maximum number of entries
+    function isValidOptionalNullableMap(data, field, maxSize) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is map && data[field].size() <= maxSize);
+    }
+
+    /// Checks if the authenticated user owns the existing reminder document
+    function isReminderOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    /// Enforces that immutable reminder fields ('id', 'userId', 'createdAt') remain identical on update
+    function areReminderImmutableFieldsUnchanged() {
+      return request.resource.data.id == resource.data.id &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    /// Enforces that immutable conversation fields ('conversationId', 'createdAt') remain identical on update
+    function areConversationImmutableFieldsUnchanged() {
+      return request.resource.data.conversationId == resource.data.conversationId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    /// Enforces that immutable message fields ('messageId', 'createdAt') remain identical on update
+    function areMessageImmutableFieldsUnchanged() {
+      return request.resource.data.messageId == resource.data.messageId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
     // ===============================================================
     // Domain Validators (Validator Function Pattern)
     // Used in BOTH create and update rules to eliminate Update Bypass
@@ -230,6 +363,119 @@ service cloud.firestore {
         isValidOptionalTimestamp(data, 'completedAt');
     }
 
+    function isValidEvent(data, eventId) {
+      return hasRequiredFields([
+          'id', 'userId', 'title', 'category',
+          'startAt', 'endAt', 'createdAt', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'userId', 'title', 'description', 'category',
+          'startAt', 'endAt', 'location', 'notes',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == eventId &&
+        data.id.size() > 0 &&
+        data.id.size() <= 128 &&
+        data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.userId.size() > 0 &&
+        data.userId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 150 &&
+        isValidOptionalNullableString(data, 'description', 2000) &&
+        data.category is string &&
+        data.category.size() > 0 &&
+        data.category.size() <= 50 &&
+        isValidTimestamp(data.startAt) &&
+        isValidTimestamp(data.endAt) &&
+        isValidOptionalNullableString(data, 'location', 300) &&
+        isValidOptionalNullableString(data, 'notes', 2000) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReminder(data, reminderId) {
+      return hasRequiredFields([
+          'id', 'userId', 'title', 'scheduledAt', 'category',
+          'priority', 'repeatType', 'isActive', 'isCompleted',
+          'notificationId', 'createdAt', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'userId', 'title', 'description', 'scheduledAt',
+          'category', 'priority', 'repeatType', 'repeatConfig',
+          'isActive', 'isCompleted', 'notificationId',
+          'relatedTaskId', 'relatedEventId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == reminderId &&
+        data.id.size() > 0 &&
+        data.id.size() <= 128 &&
+        data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.userId.size() > 0 &&
+        data.userId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 150 &&
+        isValidOptionalNullableString(data, 'description', 2000) &&
+        isValidTimestamp(data.scheduledAt) &&
+        data.category is string &&
+        data.category.size() > 0 &&
+        data.category.size() <= 50 &&
+        data.priority is string &&
+        data.priority in ['low', 'medium', 'high', 'urgent'] &&
+        data.repeatType is string &&
+        data.repeatType in ['never', 'daily', 'weekly', 'monthly', 'custom'] &&
+        isValidOptionalNullableMap(data, 'repeatConfig', 20) &&
+        data.isActive is bool &&
+        data.isCompleted is bool &&
+        data.notificationId is int &&
+        data.notificationId >= 0 &&
+        isValidOptionalNullableString(data, 'relatedTaskId', 128) &&
+        isValidOptionalNullableString(data, 'relatedEventId', 128) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversation(data, conversationId) {
+      return hasRequiredFields(['conversationId', 'title', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'conversationId', 'title', 'lastMessage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.conversationId is string &&
+        data.conversationId == conversationId &&
+        data.conversationId.size() > 0 &&
+        data.conversationId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 150 &&
+        isValidOptionalNullableString(data, 'lastMessage', 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data, messageId) {
+      return hasRequiredFields(['messageId', 'role', 'content', 'status', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'messageId', 'role', 'content', 'status', 'pendingAction', 'createdAt'
+        ]) &&
+        data.messageId is string &&
+        data.messageId == messageId &&
+        data.messageId.size() > 0 &&
+        data.messageId.size() <= 128 &&
+        data.role is string &&
+        data.role in ['user', 'assistant', 'system'] &&
+        data.content is string &&
+        data.content.size() > 0 &&
+        data.content.size() <= 12000 &&
+        data.status is string &&
+        data.status in ['sending', 'sent', 'error', 'stopped'] &&
+        isValidOptionalNullableMap(data, 'pendingAction', 15) &&
+        isValidTimestamp(data.createdAt);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -252,6 +498,36 @@ service cloud.firestore {
 
       // Authenticated user can delete their own profile
       allow delete: if isOwner(userId);
+
+      // AI Chat Conversation Documents
+      match /conversations/{conversationId} {
+        // Only the authenticated owner can get or list their own conversations
+        allow read: if isOwner(userId);
+
+        // Authenticated owner can create a conversation with valid initial data
+        allow create: if isOwner(userId) && isValidConversation(request.resource.data, conversationId);
+
+        // Authenticated owner can update their conversation, preserving immutability of conversationId & createdAt
+        allow update: if isOwner(userId) && areConversationImmutableFieldsUnchanged() && isValidConversation(request.resource.data, conversationId);
+
+        // Authenticated owner can delete their own conversation
+        allow delete: if isOwner(userId);
+
+        // AI Chat Message Documents
+        match /messages/{messageId} {
+          // Only the authenticated owner can get or list messages in their own conversation
+          allow read: if isOwner(userId);
+
+          // Authenticated owner can create a message with valid initial data
+          allow create: if isOwner(userId) && isValidMessage(request.resource.data, messageId);
+
+          // Authenticated owner can update their message, preserving immutability of messageId & createdAt
+          allow update: if isOwner(userId) && areMessageImmutableFieldsUnchanged() && isValidMessage(request.resource.data, messageId);
+
+          // Authenticated owner can delete their own message
+          allow delete: if isOwner(userId);
+        }
+      }
     }
 
     // User Task Documents
@@ -267,6 +543,36 @@ service cloud.firestore {
 
       // Authenticated owner can delete their own task
       allow delete: if isTaskOwner();
+    }
+
+    // User Calendar Event Documents
+    match /events/{eventId} {
+      // Only the authenticated owner can get or list their own events
+      allow read: if isEventOwner();
+
+      // Authenticated user can create an event scoped to their own UID and matching document ID
+      allow create: if isAuthenticated() && isValidEvent(request.resource.data, eventId);
+
+      // Authenticated owner can update their event, preserving immutability of id, userId, and createdAt
+      allow update: if isEventOwner() && areEventImmutableFieldsUnchanged() && isValidEvent(request.resource.data, eventId);
+
+      // Authenticated owner can delete their own event
+      allow delete: if isEventOwner();
+    }
+
+    // User Reminder Documents
+    match /reminders/{reminderId} {
+      // Only the authenticated owner can get or list their own reminders
+      allow read: if isReminderOwner();
+
+      // Authenticated user can create a reminder scoped to their own UID and matching document ID
+      allow create: if isAuthenticated() && isValidReminder(request.resource.data, reminderId);
+
+      // Authenticated owner can update their reminder, preserving immutability of id, userId, and createdAt
+      allow update: if isReminderOwner() && areReminderImmutableFieldsUnchanged() && isValidReminder(request.resource.data, reminderId);
+
+      // Authenticated owner can delete their own reminder
+      allow delete: if isReminderOwner();
     }
   }
 }

@@ -12,8 +12,8 @@ class FirestoreProfileRepository implements ProfileRepository {
   FirestoreProfileRepository({
     FirebaseFirestore? firestore,
     fb.FirebaseAuth? firebaseAuth,
-  })  : _firestore = firestore,
-        _auth = firebaseAuth;
+  }) : _firestore = firestore,
+       _auth = firebaseAuth;
 
   final FirebaseFirestore? _firestore;
   final fb.FirebaseAuth? _auth;
@@ -63,7 +63,8 @@ class FirestoreProfileRepository implements ProfileRepository {
       return UserProfile(
         uid: authUser.uid,
         email: authUser.email ?? '',
-        displayName: authUser.displayName ?? authUser.email?.split('@').first ?? 'User',
+        displayName:
+            authUser.displayName ?? authUser.email?.split('@').first ?? 'User',
         photoUrl: authUser.photoURL,
         createdAt: authUser.metadata.creationTime,
         updatedAt: authUser.metadata.lastSignInTime,
@@ -82,18 +83,24 @@ class FirestoreProfileRepository implements ProfileRepository {
       return Stream.fromFuture(getProfile(uid));
     }
 
-    return docRef.snapshots().map((snapshot) {
-      if (snapshot.exists && snapshot.data() != null) {
-        final profile = UserProfile.fromMap(snapshot.data()!, fallbackUid: uid);
-        final authUser = _authInstance?.currentUser;
-        return profile.copyWith(
-          isEmailVerified: authUser?.emailVerified ?? false,
-        );
-      }
-      return null;
-    }).handleError((_) {
-      return null;
-    });
+    return docRef
+        .snapshots()
+        .map((snapshot) {
+          if (snapshot.exists && snapshot.data() != null) {
+            final profile = UserProfile.fromMap(
+              snapshot.data()!,
+              fallbackUid: uid,
+            );
+            final authUser = _authInstance?.currentUser;
+            return profile.copyWith(
+              isEmailVerified: authUser?.emailVerified ?? false,
+            );
+          }
+          return null;
+        })
+        .handleError((_) {
+          return null;
+        });
   }
 
   @override
@@ -108,10 +115,7 @@ class FirestoreProfileRepository implements ProfileRepository {
       // 2. Persist to Cloud Firestore under users/{uid}
       final docRef = _userDoc(profile.uid);
       if (docRef != null) {
-        await docRef.set(
-          profile.toMap(),
-          SetOptions(merge: true),
-        );
+        await docRef.set(profile.toMap(), SetOptions(merge: true));
       }
     } on fb.FirebaseAuthException catch (e) {
       throw AuthFailure.fromCode(e.code, e.message);
@@ -154,7 +158,9 @@ class FirestoreProfileRepository implements ProfileRepository {
   }) async {
     final user = _authInstance?.currentUser;
     if (user == null || user.email == null) {
-      throw const AuthFailure('Pengguna belum masuk atau email tidak ditemukan.');
+      throw const AuthFailure(
+        'Pengguna belum masuk atau email tidak ditemukan.',
+      );
     }
 
     try {
@@ -171,11 +177,17 @@ class FirestoreProfileRepository implements ProfileRepository {
       switch (e.code) {
         case 'wrong-password':
         case 'invalid-credential':
-          throw const AuthFailure('Kata sandi saat ini yang Anda masukkan salah.');
+          throw const AuthFailure(
+            'Kata sandi saat ini yang Anda masukkan salah.',
+          );
         case 'weak-password':
-          throw const AuthFailure('Kata sandi baru terlalu lemah. Minimal 8 karakter.');
+          throw const AuthFailure(
+            'Kata sandi baru terlalu lemah. Minimal 8 karakter.',
+          );
         case 'requires-recent-login':
-          throw const AuthFailure('Sesi kedaluwarsa. Silakan keluar dan masuk kembali sebelum mengganti kata sandi.');
+          throw const AuthFailure(
+            'Sesi kedaluwarsa. Silakan keluar dan masuk kembali sebelum mengganti kata sandi.',
+          );
         default:
           throw AuthFailure.fromCode(e.code, e.message);
       }
