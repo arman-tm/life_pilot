@@ -199,6 +199,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap My Tasks quick action on Dashboard
+    await tester.ensureVisible(find.text(AppStrings.myTasks));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.myTasks));
     await tester.pumpAndSettle();
   }

@@ -257,6 +257,8 @@ void main() {
     await tester.tap(find.text(AppStrings.signIn));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text(AppStrings.calendar));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AppStrings.calendar));
     await tester.pumpAndSettle();
   }

@@ -7,6 +7,7 @@ import '../../app/theme/app_design_tokens.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/extensions.dart';
 import '../../shared/widgets/section_header.dart';
+import '../assistant/presentation/controllers/assistant_controller.dart';
 import 'widgets/ai_assistant_card.dart';
 import 'widgets/calendar_summary_section.dart';
 import 'widgets/daily_insight_card.dart';
@@ -72,9 +73,29 @@ class DashboardScreen extends ConsumerWidget {
                   0,
                 ),
                 sliver: SliverToBoxAdapter(
-                  child: AIAssistantCard(
-                    onTap: () =>
-                        _showPlaceholder(context, AppStrings.assistant),
+                  child: Builder(
+                    builder: (context) {
+                      final conversations =
+                          ref.watch(conversationsStreamProvider).valueOrNull ??
+                          const [];
+                      final latestPreview = conversations.isNotEmpty
+                          ? (conversations.first.lastMessage ??
+                                conversations.first.title)
+                          : null;
+                      return AIAssistantCard(
+                        latestPreview: latestPreview,
+                        onTap: () => context.go(RoutePaths.assistant),
+                        onQuickPrompt: (prompt) {
+                          ref
+                              .read(assistantControllerProvider.notifier)
+                              .selectConversation(null);
+                          context.go(RoutePaths.assistant);
+                          ref
+                              .read(assistantControllerProvider.notifier)
+                              .sendMessage(prompt);
+                        },
+                      );
+                    },
                   ),
                 ),
               ),

@@ -109,6 +109,43 @@ service cloud.firestore {
     //   3. Immutability: 'id', 'userId', and 'createdAt' cannot be modified after creation.
     //   4. DoS Prevention: Strict bounds on all string fields, map size, enum values, and non-negative integer notificationId.
     //
+    // ---------------------------------------------------------------
+    //
+    // Subcollection: users/{userId}/conversations
+    // Document ID: {conversationId}
+    //
+    // Fields:
+    //   - conversationId: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - title: string (required) - Conversation title (1-150 characters)
+    //   - lastMessage: string | null (optional) - Preview of the last message (max 500 characters)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //   - updatedAt: timestamp | string (ISO-8601) (required) - Last update timestamp
+    //
+    // Security & Business Invariants (conversations):
+    //   1. Owner-Only Access: Only the authenticated owner (request.auth.uid == userId) can read, create, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 5 documented fields are permitted.
+    //   3. Immutability: 'conversationId' and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on all string lengths.
+    //
+    // ---------------------------------------------------------------
+    //
+    // Subcollection: users/{userId}/conversations/{conversationId}/messages
+    // Document ID: {messageId}
+    //
+    // Fields:
+    //   - messageId: string (required, immutable) - Must match document ID (1-128 characters)
+    //   - role: string (required) - One of ['user', 'assistant', 'system']
+    //   - content: string (required) - Message text content (1-12000 characters)
+    //   - status: string (required) - One of ['sending', 'sent', 'error', 'stopped']
+    //   - pendingAction: map | null (optional) - Structured confirmation proposal map (max 15 entries)
+    //   - createdAt: timestamp | string (ISO-8601) (required, immutable) - Creation timestamp
+    //
+    // Security & Business Invariants (messages):
+    //   1. Owner-Only Access: Only the authenticated owner (request.auth.uid == userId) can read, create, update, or delete.
+    //   2. Strict Schema Enforcement: Only the 6 documented fields are permitted.
+    //   3. Immutability: 'messageId' and 'createdAt' cannot be modified after creation.
+    //   4. DoS Prevention: Strict bounds on content length, map size, and enum checks on role/status.
+    //
     // ===============================================================
 
     // ===============================================================
@@ -255,6 +292,18 @@ service cloud.firestore {
         request.resource.data.createdAt == resource.data.createdAt;
     }
 
+    /// Enforces that immutable conversation fields ('conversationId', 'createdAt') remain identical on update
+    function areConversationImmutableFieldsUnchanged() {
+      return request.resource.data.conversationId == resource.data.conversationId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    /// Enforces that immutable message fields ('messageId', 'createdAt') remain identical on update
+    function areMessageImmutableFieldsUnchanged() {
+      return request.resource.data.messageId == resource.data.messageId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+    }
+
     // ===============================================================
     // Domain Validators (Validator Function Pattern)
     // Used in BOTH create and update rules to eliminate Update Bypass
@@ -390,6 +439,43 @@ service cloud.firestore {
         isValidTimestamp(data.updatedAt);
     }
 
+    function isValidConversation(data, conversationId) {
+      return hasRequiredFields(['conversationId', 'title', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'conversationId', 'title', 'lastMessage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.conversationId is string &&
+        data.conversationId == conversationId &&
+        data.conversationId.size() > 0 &&
+        data.conversationId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() > 0 &&
+        data.title.size() <= 150 &&
+        isValidOptionalNullableString(data, 'lastMessage', 500) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data, messageId) {
+      return hasRequiredFields(['messageId', 'role', 'content', 'status', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'messageId', 'role', 'content', 'status', 'pendingAction', 'createdAt'
+        ]) &&
+        data.messageId is string &&
+        data.messageId == messageId &&
+        data.messageId.size() > 0 &&
+        data.messageId.size() <= 128 &&
+        data.role is string &&
+        data.role in ['user', 'assistant', 'system'] &&
+        data.content is string &&
+        data.content.size() > 0 &&
+        data.content.size() <= 12000 &&
+        data.status is string &&
+        data.status in ['sending', 'sent', 'error', 'stopped'] &&
+        isValidOptionalNullableMap(data, 'pendingAction', 15) &&
+        isValidTimestamp(data.createdAt);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -412,6 +498,36 @@ service cloud.firestore {
 
       // Authenticated user can delete their own profile
       allow delete: if isOwner(userId);
+
+      // AI Chat Conversation Documents
+      match /conversations/{conversationId} {
+        // Only the authenticated owner can get or list their own conversations
+        allow read: if isOwner(userId);
+
+        // Authenticated owner can create a conversation with valid initial data
+        allow create: if isOwner(userId) && isValidConversation(request.resource.data, conversationId);
+
+        // Authenticated owner can update their conversation, preserving immutability of conversationId & createdAt
+        allow update: if isOwner(userId) && areConversationImmutableFieldsUnchanged() && isValidConversation(request.resource.data, conversationId);
+
+        // Authenticated owner can delete their own conversation
+        allow delete: if isOwner(userId);
+
+        // AI Chat Message Documents
+        match /messages/{messageId} {
+          // Only the authenticated owner can get or list messages in their own conversation
+          allow read: if isOwner(userId);
+
+          // Authenticated owner can create a message with valid initial data
+          allow create: if isOwner(userId) && isValidMessage(request.resource.data, messageId);
+
+          // Authenticated owner can update their message, preserving immutability of messageId & createdAt
+          allow update: if isOwner(userId) && areMessageImmutableFieldsUnchanged() && isValidMessage(request.resource.data, messageId);
+
+          // Authenticated owner can delete their own message
+          allow delete: if isOwner(userId);
+        }
+      }
     }
 
     // User Task Documents

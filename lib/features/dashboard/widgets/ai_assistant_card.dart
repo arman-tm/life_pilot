@@ -4,10 +4,27 @@ import '../../../app/theme/app_design_tokens.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/utils/extensions.dart';
 
-/// Premium AI Assistant card with visual input field.
+/// Premium AI Assistant card with visual input, latest interaction preview,
+/// and quick-ask shortcut chips.
 class AIAssistantCard extends StatelessWidget {
-  const AIAssistantCard({super.key, this.onTap});
+  const AIAssistantCard({
+    super.key,
+    this.onTap,
+    this.onQuickPrompt,
+    this.latestPreview,
+  });
+
   final VoidCallback? onTap;
+  final ValueChanged<String>? onQuickPrompt;
+  final String? latestPreview;
+
+  static const _shortcuts = <(String, String)>[
+    ('Tanya AI', ''),
+    ('Buat rencana', 'Bantu saya menyusun rencana produktif hari ini.'),
+    ('Tanya tugas', 'Apa saja tugas saya yang belum selesai?'),
+    ('Tanya jadwal', 'Apa saja jadwal dan agenda saya hari ini atau besok?'),
+    ('Buat pengingat', 'Ingatkan saya belajar pukul 7 malam.'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +101,9 @@ class AIAssistantCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        AppStrings.aiAssistantDescription,
+                        latestPreview?.isNotEmpty == true
+                            ? 'Terakhir: $latestPreview'
+                            : AppStrings.aiAssistantDescription,
                         style: context.textTheme.bodySmall,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -151,6 +170,35 @@ class AIAssistantCard extends StatelessWidget {
                 ],
               ),
             ),
+
+            if (onQuickPrompt != null) ...[
+              const SizedBox(height: AppSpacing.sm + 2),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: _shortcuts.map((item) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.xs + 2),
+                      child: ActionChip(
+                        label: Text(
+                          item.$1,
+                          style: context.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onPressed: () {
+                          if (item.$2.isEmpty) {
+                            onTap?.call();
+                          } else {
+                            onQuickPrompt!(item.$2);
+                          }
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
           ],
         ),
       ),
